@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YOUR BIO - تحليل النتائج الطبية المتقدم</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #2E7D32;
+            --primary-light: #4CAF50;
+            --secondary-color: #F5F5F5;
+            --danger-color: #D32F2F;
+            --warning-color: #FF9800;
+            --info-color: #1976D2;
+            --text-color: #333;
+            --white: #FFFFFF;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* رأس الموقع */
+        header {
+            background-color: var(--white);
+            box-shadow: var(--shadow);
+            border-radius: 10px;
+            padding: 15px 30px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary-color) 50%, #FF5252 50%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .logo i {
+            font-size: 30px;
+            color: var(--white);
+            z-index: 2;
+        }
+        
+        .logo::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: var(--white);
+            border-radius: 50%;
+            transform: scale(0.6);
+            z-index: 1;
+        }
+        
+        .site-title h1 {
+            color: var(--primary-color);
+            font-size: 32px;
+            font-weight: 700;
+        }
+        
+        .site-title p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .developer-info {
+            text-align: right;
+        }
+        
+        .developer {
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        
+        .student-info {
+            color: #666;
+            font-size: 14px;
+            background-color: #E8F5E9;
+            padding: 5px 10px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+        
+        /* القسم الرئيسي */
+        .main-content {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .input-section {
+            flex: 1;
+            background-color: var(--white);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+        
+        .results-section {
+            flex: 1.2;
+            background-color: var(--white);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .section-title {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-light);
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            font-size: 24px;
+        }
+        
+        /* علامات التبويب للتحاليل */
+        .tabs-container {
+            margin-bottom: 20px;
+        }
+        
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            background-color: #f5f5f5;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .tab:hover {
+            background-color: #e8f5e9;
+        }
+        
+        .tab.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* نموذج الإدخال */
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-color);
+            font-weight: 600;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        .fasting-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+        }
+        
+        .fasting-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .fasting-option input {
+            width: auto;
+        }
+        
+        .tests-selection {
+            margin: 25px 0;
+        }
+        
+        .tests-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 10px;
+            border: 1px solid #eee;
+            border-radius: 5px;
+        }
+        
+        .test-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .test-checkbox:hover {
+            background-color: #e8f5e9;
+        }
+        
+        .test-checkbox input {
+            width: auto;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--white);
+            flex: 2;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-light);
+        }
+        
+        .btn-secondary {
+            background-color: #f0f0f0;
+            color: var(--text-color);
+            flex: 1;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .btn-pdf {
+            background-color: var(--danger-color);
+            color: white;
+            margin-top: 15px;
+        }
+        
+        .btn-pdf:hover {
+            background-color: #B71C1C;
+        }
+        
+        /* قسم النتائج */
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .results-container {
+            margin-top: 10px;
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: 600px;
+            padding-right: 10px;
+        }
+        
+        .result-box {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-right: 5px solid var(--primary-color);
+        }
+        
+        .result-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .result-name {
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--primary-color);
+        }
+        
+        .result-status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .normal {
+            background-color: #E8F5E9;
+            color: var(--primary-color);
+        }
+        
+        .abnormal {
+            background-color: #FFEBEE;
+            color: var(--danger-color);
+        }
+        
+        .warning {
+            background-color: #FFF3E0;
+            color: #EF6C00;
+        }
+        
+        .result-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 10px 0;
+            text-align: center;
+        }
+        
+        .result-range {
+            color: #666;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .fasting-info {
+            background-color: #E3F2FD;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-size: 14px;
+            margin: 10px 0;
+            display: inline-block;
+        }
+        
+        .graph-container {
+            height: 100px;
+            margin: 20px 0;
+            position: relative;
+        }
+        
+        .graph {
+            height: 40px;
+            background-color: #f0f0f0;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .normal-range {
+            height: 100%;
+            background-color: var(--primary-light);
+            position: absolute;
+            border-radius: 20px;
+        }
+        
+        .user-value {
+            height: 60px;
+            width: 6px;
+            background-color: var(--danger-color);
+            position: absolute;
+            top: -10px;
+            border-radius: 3px;
+            transform: translateX(-50%);
+        }
+        
+        .graph-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .advice-box {
+            background-color: #FFF3E0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            border-right: 3px solid var(--warning-color);
+        }
+        
+        .advice-title {
+            font-weight: 600;
+            color: #E65100;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .empty-results {
+            text-align: center;
+            padding: 40px 20px;
+            color: #888;
+        }
+        
+        .empty-results i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: #ddd;
+        }
+        
+        /* قسم معلومات إضافية */
+        .additional-info {
+            background-color: var(--white);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .info-card {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .info-card h4 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* تذييل الصفحة */
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #eee;
+            margin-top: 30px;
+            background-color: var(--white);
+            border-radius: 10px;
+        }
+        
+        .mission-statement {
+            background-color: var(--white);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 30px 0;
+            text-align: center;
+            box-shadow: var(--shadow);
+            border-right: 5px solid var(--primary-color);
+        }
+        
+        .mission-statement i {
+            color: var(--primary-color);
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .site-year {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        /* التجاوب مع الشاشات المختلفة */
+        @media (max-width: 1100px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .tests-grid {
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            }
+        }
+        
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .developer-info {
+                text-align: center;
+            }
+            
+            .buttons {
+                flex-direction: column;
+            }
+            
+            .tabs {
+                justify-content: center;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .tests-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .fasting-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- رأس الموقع -->
+        <header>
+            <div class="logo-container">
+                <div class="logo">
+                    <i class="fas fa-leaf"></i>
+                </div>
+                <div class="site-title">
+                    <h1>YOUR BIO</h1>
+                    <p>تحليل النتائج الطبية بكل وضوح ودقة</p>
+                </div>
+            </div>
+            <div class="developer-info">
+                <div class="developer">مطور الموقع: HOCINE MHAMED YACINE</div>
+                <div class="student-info">
+                    <i class="fas fa-graduation-cap"></i> طالب في المدرسة العليا للعلوم البيولوجية - وهران
+                </div>
+            </div>
+        </header>
+        
+        <!-- بيان المهمة -->
+        <div class="mission-statement">
+            <i class="fas fa-heart"></i>
+            <p>نسعى لتقديم تفسير واضح للتحاليل الطبية ونصائح مفيدة لصحتكم. مهمتنا هي مساعدتكم على فهم حالتكم الصحية بسهولة ودقة.</p>
+            <p class="site-year">تم إنشاء هذا الموقع عام 2026</p>
+        </div>
+        
+        <!-- القسم الرئيسي -->
+        <div class="main-content">
+            <!-- قسم إدخال البيانات -->
+            <section class="input-section">
+                <h2 class="section-title"><i class="fas fa-user-plus"></i> معلومات المريض</h2>
+                
+                <div class="input-group">
+                    <label for="gender">الجنس</label>
+                    <select id="gender">
+                        <option value="">اختر الجنس</option>
+                        <option value="male">ذكر</option>
+                        <option value="female">أنثى</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="age">العمر (سنة)</label>
+                    <input type="number" id="age" min="0" max="120" placeholder="أدخل عمرك">
+                </div>
+                
+                <div class="input-group">
+                    <label for="fasting">حالة الصيام</label>
+                    <div class="fasting-group">
+                        <div class="fasting-option">
+                            <input type="radio" id="fasting-yes" name="fasting" value="yes">
+                            <label for="fasting-yes">صائم (8-12 ساعة)</label>
+                        </div>
+                        <div class="fasting-option">
+                            <input type="radio" id="fasting-no" name="fasting" value="no">
+                            <label for="fasting-no">غير صائم</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- علامات التبويب للتحاليل -->
+                <div class="tabs-container">
+                    <h3 class="section-title"><i class="fas fa-vial"></i> اختبار التحاليل المطلوبة</h3>
+                    
+                    <div class="tabs">
+                        <div class="tab active" data-tab="basic">التحاليل الأساسية</div>
+                        <div class="tab" data-tab="lipid">دهون الدم والكبد</div>
+                        <div class="tab" data-tab="urine">تحليل البول</div>
+                        <div class="tab" data-tab="immune">المناعية والهرمونات</div>
+                        <div class="tab" data-tab="algeria">التحاليل الشائعة في الجزائر</div>
+                    </div>
+                    
+                    <!-- محتوى علامات التبويب -->
+                    <div class="tab-content active" id="tab-basic">
+                        <div class="tests-grid" id="tests-basic">
+                            <!-- سيتم إضافة التحاليل الأساسية بواسطة JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="tab-lipid">
+                        <div class="tests-grid" id="tests-lipid">
+                            <!-- سيتم إضافة تحاليل الدهون والكبد بواسطة JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="tab-urine">
+                        <div class="tests-grid" id="tests-urine">
+                            <!-- سيتم إضافة تحاليل البول بواسطة JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="tab-immune">
+                        <div class="tests-grid" id="tests-immune">
+                            <!-- سيتم إضافة التحاليل المناعية بواسطة JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="tab-algeria">
+                        <div class="tests-grid" id="tests-algeria">
+                            <!-- سيتم إضافة التحاليل الشائعة في الجزائر بواسطة JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="dynamic-inputs">
+                    <!-- سيتم إضافة حقول إدخال التحاليل هنا بواسطة JavaScript -->
+                </div>
+                
+                <div class="buttons">
+                    <button class="btn btn-primary" id="analyze-btn">
+                        <i class="fas fa-chart-line"></i> تحليل النتائج
+                    </button>
+                    <button class="btn btn-secondary" id="reset-btn">
+                        <i class="fas fa-redo"></i> إعادة تعيين
+                    </button>
+                </div>
+            </section>
+            
+            <!-- قسم عرض النتائج -->
+            <section class="results-section">
+                <div class="results-header">
+                    <h2 class="section-title"><i class="fas fa-clipboard-check"></i> نتائج التحليل</h2>
+                    <button class="btn btn-pdf" id="pdf-btn">
+                        <i class="fas fa-file-pdf"></i> تحميل PDF
+                    </button>
+                </div>
+                
+                <div class="results-container" id="results-container">
+                    <div class="empty-results">
+                        <i class="fas fa-clipboard-list"></i>
+                        <h3>لا توجد نتائج لعرضها</h3>
+                        <p>أدخل بياناتك ونتائج تحاليلك ثم اضغط على "تحليل النتائج"</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+        
+        <!-- قسم معلومات إضافية -->
+        <div class="additional-info">
+            <h2 class="section-title"><i class="fas fa-info-circle"></i> معلومات طبية هامة</h2>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h4><i class="fas fa-exclamation-triangle"></i> تنبيه هام</h4>
+                    <p>هذا الموقع يقدم معلومات طبية عامة ولا يغني عن استشارة الطبيب المتخصص. النتائج المعروضة هي لأغراض التثقيف الصحي فقط.</p>
+                </div>
+                <div class="info-card">
+                    <h4><i class="fas fa-user-md"></i> نصيحة طبية</h4>
+                    <p>يجب مراجعة الطبيب عند ظهور أي نتائج غير طبيعية في التحاليل، خاصة إذا كانت مصحوبة بأعراض مرضية.</p>
+                </div>
+                <div class="info-card">
+                    <h4><i class="fas fa-flask"></i> دقة التحاليل</h4>
+                    <p>تختلف القيم الطبيعية بين المختبرات الطبية. القيم المقدمة في هذا الموقع هي متوسطات عامة وقد تختلف قليلاً حسب المختبر.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- تذييل الصفحة -->
+        <footer>
+            <p>YOUR BIO &copy; <span class="site-year">2026</span> - موقع تفسير التحاليل الطبية المتقدم</p>
+            <p>تم تطويره من قبل طالب في المدرسة العليا للعلوم البيولوجية بوهران</p>
+            <p>جميع الحقوق محفوظة | الإصدار 2.0</p>
+        </footer>
+    </div>
+
+    <script>
+        // قائمة التحاليل الموسعة
+        const availableTests = {
+            basic: [
+                { id: 'glucose', name: 'سكر الدم (Glucose)', unit: 'mg/dL', 
+                  fastingMin: 70, fastingMax: 100, 
+                  nonFastingMin: 70, nonFastingMax: 140,
+                  adviceLow: 'مستوى السكر منخفض. ننصح بتناول وجبة تحتوي على الكربوهيدرات واستشارة الطبيب إذا تكررت الحالة.', 
+                  adviceHigh: 'مستوى السكر مرتفع. ننصح بمراقبة تناول السكريات، ممارسة الرياضة، واستشارة الطبيب للمتابعة.' },
+                { id: 'hemoglobin', name: 'الهيموجلوبين (Hemoglobin)', unit: 'g/dL', 
+                  minNormal: 12, maxNormal: 16, 
+                  genderSpecific: true, maleMin: 13.5, maleMax: 17.5,
+                  adviceLow: 'مستوى الهيموجلوبين منخفض (فقر دم). ننصح بتناول الأغذية الغنية بالحديد مثل اللحوم الحمراء والسبانخ والعدس.', 
+                  adviceHigh: 'مستوى الهيموجلوبين مرتفع. ننصح بشرب كمية كافية من الماء واستشارة الطبيب لمعرفة السبب.' },
+                { id: 'creatinine', name: 'الكرياتينين (Creatinine)', unit: 'mg/dL', 
+                  minNormal: 0.6, maxNormal: 1.2, 
+                  adviceLow: 'مستوى الكرياتينين منخفض. قد يكون بسبب انخفاض كتلة العضلات. ننصح بمراجعة الطبيب.', 
+                  adviceHigh: 'مستوى الكرياتينين مرتفع. قد يشير إلى مشكلة في الكلى. ننصح بشرب الماء وتقليل البروتينات واستشارة الطبيب.' },
+                { id: 'urea', name: 'اليوريا (Urea)', unit: 'mg/dL', 
+                  minNormal: 15, maxNormal: 40, 
+                  adviceLow: 'مستوى اليوريا منخفض. قد يكون بسبب سوء التغذية أو مشاكل في الكبد. ننصح بمراجعة الطبيب.', 
+                  adviceHigh: 'مستوى اليوريا مرتفع. قد يشير إلى مشكلة في الكلى أو الجفاف. ننصح بشرب الماء واستشارة الطبيب.' }
+            ],
+            lipid: [
+                { id: 'cholesterol', name: 'الكوليسترول الكلي (Cholesterol)', unit: 'mg/dL', 
+                  minNormal: 125, maxNormal: 200, 
+                  adviceLow: 'مستوى الكوليسترول منخفض. ننصح بتناول الدهون الصحية مثل المكسرات والأفوكادو تحت إشراف طبي.', 
+                  adviceHigh: 'مستوى الكوليسترول مرتفع. ننصح بتقليل الدهون المشبعة، زيادة النشاط البدني، واستشارة الطبيب.' },
+                { id: 'ldl', name: 'الكوليسترول الضار (LDL)', unit: 'mg/dL', 
+                  minNormal: 0, maxNormal: 100, optimalMax: 70,
+                  adviceLow: 'مستوى LDL منخفض. عادة ما يكون هذا جيداً لصحة القلب.', 
+                  adviceHigh: 'مستوى LDL مرتفع. يزيد من خطر أمراض القلب. ننصح بتقليل الدهون المشبعة وممارسة الرياضة.' },
+                { id: 'hdl', name: 'الكوليسترول الجيد (HDL)', unit: 'mg/dL', 
+                  minNormal: 40, maxNormal: 60, genderSpecific: true, femaleMin: 50,
+                  adviceLow: 'مستوى HDL منخفض. ننصح بممارسة الرياضة بانتظام وتناول الدهون الصحية مثل زيت الزيتون.', 
+                  adviceHigh: 'مستوى HDL مرتفع. هذا جيد لصحة القلب ويقلل من خطر الأمراض القلبية.' },
+                { id: 'triglycerides', name: 'الدهون الثلاثية (Triglycerides)', unit: 'mg/dL', 
+                  fastingMin: 0, fastingMax: 150, 
+                  adviceLow: 'مستوى الدهون الثلاثية منخفض. عادة ما يكون هذا جيداً لصحة القلب.', 
+                  adviceHigh: 'مستوى الدهون الثلاثية مرتفع. ننصح بتقليل السكريات والكربوهيدرات البسيطة وممارسة الرياضة.' },
+                { id: 'alt', name: 'إنزيم الكبد (ALT)', unit: 'U/L', 
+                  minNormal: 7, maxNormal: 56, 
+                  adviceLow: 'مستوى ALT منخفض. عادة ما يكون طبيعياً ولا يدعو للقلق.', 
+                  adviceHigh: 'مستوى ALT مرتفع. قد يشير إلى التهاب أو تلف في الكبد. ننصح باستشارة الطبيب.' }
+            ],
+            urine: [
+                { id: 'urine_glucose', name: 'سكر البول (Glucose)', unit: 'mg/dL', 
+                  minNormal: 0, maxNormal: 15, 
+                  adviceLow: 'لا يوجد سكر في البول (طبيعي).', 
+                  adviceHigh: 'وجود سكر في البول. قد يشير إلى ارتفاع السكر في الدم. ننصح بفحص سكر الدم واستشارة الطبيب.' },
+                { id: 'urine_protein', name: 'بروتين البول (Protein)', unit: 'mg/24h', 
+                  minNormal: 0, maxNormal: 150, 
+                  adviceLow: 'لا يوجد بروتين في البول (طبيعي).', 
+                  adviceHigh: 'وجود بروتين في البول. قد يشير إلى مشكلة في الكلى. ننصح باستشارة الطبيب.' },
+                { id: 'urine_ph', name: 'درجة حموضة البول (pH)', unit: '', 
+                  minNormal: 4.6, maxNormal: 8.0, 
+                  adviceLow: 'البول حامضي جداً. قد يكون بسبب النظام الغذائي أو بعض الحالات المرضية.', 
+                  adviceHigh: 'البول قلوي جداً. قد يكون بسبب النظام الغذائي أو بعض الحالات المرضية.' },
+                { id: 'urine_specific_gravity', name: 'الكثافة النوعية للبول', unit: '', 
+                  minNormal: 1.005, maxNormal: 1.030, 
+                  adviceLow: 'كثافة البول منخفضة. قد يكون بسبب شرب كميات كبيرة من الماء أو مشاكل في الكلى.', 
+                  adviceHigh: 'كثافة البول مرتفعة. قد يكون بسبب الجفاف أو ارتفاع السكر في الدم.' }
+            ],
+            immune: [
+                { id: 'tsh', name: 'الهرمون المنبه للغدة الدرقية (TSH)', unit: 'mIU/L', 
+                  minNormal: 0.4, maxNormal: 4.0, 
+                  adviceLow: 'مستوى TSH منخفض. قد يشير إلى فرط نشاط الغدة الدرقية. ننصح باستشارة طبيب الغدد الصماء.', 
+                  adviceHigh: 'مستوى TSH مرتفع. قد يشير إلى قصور في الغدة الدرقية. ننصح باستشارة طبيب الغدد الصماء.' },
+                { id: 'vitamind', name: 'فيتامين د (Vitamin D)', unit: 'ng/mL', 
+                  minNormal: 30, maxNormal: 100, 
+                  adviceLow: 'مستوى فيتامين د منخفض. ننصح بالتعرض لأشعة الشمس بانتظام وتناول مكملات فيتامين د بعد استشارة الطبيب.', 
+                  adviceHigh: 'مستوى فيتامين د مرتفع. ننصح بالتوقف عن تناول المكملات واستشارة الطبيب.' },
+                { id: 'crp', name: 'البروتين التفاعلي (CRP)', unit: 'mg/L', 
+                  minNormal: 0, maxNormal: 10, 
+                  adviceLow: 'مستوى CRP طبيعي (لا يوجد التهاب).', 
+                  adviceHigh: 'مستوى CRP مرتفع. قد يشير إلى وجود التهاب أو عدوى في الجسم. ننصح باستشارة الطبيب.' },
+                { id: 'esr', name: 'سرعة الترسيب (ESR)', unit: 'mm/h', 
+                  minNormal: 0, maxNormal: 20, genderSpecific: true, maleMax: 15, femaleMax: 20,
+                  adviceLow: 'سرعة الترسيب طبيعية.', 
+                  adviceHigh: 'سرعة الترسيب مرتفعة. قد تشير إلى وجود التهاب أو عدوى في الجسم. ننصح باستشارة الطبيب.' }
+            ],
+            algeria: [
+                { id: 'glycated_hb', name: 'الهيموجلوبين السكري (HbA1c)', unit: '%', 
+                  minNormal: 4, maxNormal: 5.6, diabetic: 6.5,
+                  adviceLow: 'مستوى HbA1c منخفض. ننصح بمراجعة الطبيب.', 
+                  adviceHigh: 'مستوى HbA1c مرتفع. قد يشير إلى مرض السكري أو مرحلة ما قبل السكري. ننصح باستشارة الطبيب.' },
+                { id: 'got', name: 'ناقلة أمين الأسبارتات (GOT/AST)', unit: 'U/L', 
+                  minNormal: 5, maxNormal: 40, 
+                  adviceLow: 'مستوى GOT طبيعي.', 
+                  adviceHigh: 'مستوى GOT مرتفع. قد يشير إلى مشكلة في الكبد أو القلب. ننصح باستشارة الطبيب.' },
+                { id: 'gpt', name: 'ناقلة أمين الألانين (GPT/ALT)', unit: 'U/L', 
+                  minNormal: 7, maxNormal: 56, 
+                  adviceLow: 'مستوى GPT طبيعي.', 
+                  adviceHigh: 'مستوى GPT مرتفع. قد يشير إلى مشكلة في الكبد. ننصح باستشارة الطبيب.' },
+                { id: 'bilirubin', name: 'البيليروبين الكلي (Bilirubin)', unit: 'mg/dL', 
+                  minNormal: 0.1, maxNormal: 1.2, 
+                  adviceLow: 'مستوى البيليروبين طبيعي.', 
+                  adviceHigh: 'مستوى البيليروبين مرتفع. قد يشير إلى مشكلة في الكبد أو انسداد القنوات الصفراوية. ننصح باستشارة الطبيب.' },
+                { id: 'calcium', name: 'الكالسيوم (Calcium)', unit: 'mg/dL', 
+                  minNormal: 8.5, maxNormal: 10.2, 
+                  adviceLow: 'مستوى الكالسيوم منخفض. ننصح بتناول الأغذية الغنية بالكالسيوم مثل الحليب والأجبان.', 
+                  adviceHigh: 'مستوى الكالسيوم مرتفع. ننصح بمراجعة الطبيب لمعرفة السبب.' }
+            ]
+        };
+
+        // تهيئة واجهة التحاليل
+        document.addEventListener('DOMContentLoaded', function() {
+            // إعداد علامات التبويب
+            setupTabs();
+            
+            // إنشاء خيارات التحاليل لكل فئة
+            initializeTestCategories();
+            
+            // زر تحليل النتائج
+            document.getElementById('analyze-btn').addEventListener('click', analyzeResults);
+            
+            // زر إعادة التعيين
+            document.getElementById('reset-btn').addEventListener('click', resetForm);
+            
+            // زر تحميل PDF
+            document.getElementById('pdf-btn').addEventListener('click', generatePDF);
+        });
+        
+        // إعداد علامات التبويب
+        function setupTabs() {
+            const tabs = document.querySelectorAll('.tab');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // إزالة النشاط من جميع علامات التبويب
+                    tabs.forEach(t => t.classList.remove('active'));
+                    
+                    // إضافة النشاط للعلامة المحددة
+                    this.classList.add('active');
+                    
+                    // إخفاء جميع محتويات علامات التبويب
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    
+                    // إظهار محتوى علامة التبويب المحددة
+                    const tabId = this.getAttribute('data-tab');
+                    document.getElementById(`tab-${tabId}`).classList.add('active');
+                });
+            });
+        }
+        
+        // تهيئة فئات التحاليل
+        function initializeTestCategories() {
+            // إنشاء التحاليل الأساسية
+            createTestCheckboxes('basic', availableTests.basic);
+            
+            // إنشاء تحاليل الدهون والكبد
+            createTestCheckboxes('lipid', availableTests.lipid);
+            
+            // إنشاء تحاليل البول
+            createTestCheckboxes('urine', availableTests.urine);
+            
+            // إنشاء التحاليل المناعية
+            createTestCheckboxes('immune', availableTests.immune);
+            
+            // إنشاء التحاليل الشائعة في الجزائر
+            createTestCheckboxes('algeria', availableTests.algeria);
+        }
+        
+        // إنشاء مربعات اختيار التحاليل
+        function createTestCheckboxes(categoryId, testsArray) {
+            const container = document.getElementById(`tests-${categoryId}`);
+            
+            testsArray.forEach(test => {
+                const testElement = document.createElement('div');
+                testElement.className = 'test-checkbox';
+                testElement.innerHTML = `
+                    <input type="checkbox" id="test-${test.id}" value="${test.id}" data-category="${categoryId}">
+                    <label for="test-${test.id}">${test.name}</label>
+                `;
+                container.appendChild(testElement);
+                
+                // إضافة حدث عند تحديد التحليل
+                const checkbox = testElement.querySelector('input');
+                checkbox.addEventListener('change', function() {
+                    updateTestInputs();
+                });
+            });
+        }
+        
+        // تحديث حقول إدخال التحاليل المختارة
+        function updateTestInputs() {
+            const dynamicInputs = document.getElementById('dynamic-inputs');
+            dynamicInputs.innerHTML = '';
+            
+            const selectedTests = document.querySelectorAll('.test-checkbox input:checked');
+            
+            if (selectedTests.length > 0) {
+                const inputTitle = document.createElement('h3');
+                inputTitle.className = 'section-title';
+                inputTitle.innerHTML = '<i class="fas fa-edit"></i> قيم التحاليل المختارة';
+                dynamicInputs.appendChild(inputTitle);
+            }
+            
+            selectedTests.forEach(checkbox => {
+                const testId = checkbox.value;
+                const category = checkbox.getAttribute('data-category');
+                
+                // البحث عن الاختبار في جميع الفئات
+                let test = null;
+                for (const categoryKey in availableTests) {
+                    const foundTest = availableTests[categoryKey].find(t => t.id === testId);
+                    if (foundTest) {
+                        test = foundTest;
+                        break;
+                    }
+                }
+                
+                if (!test) return;
+                
+                const inputGroup = document.createElement('div');
+                inputGroup.className = 'input-group';
+                inputGroup.innerHTML = `
+                    <label for="value-${test.id}">${test.name} ${test.unit ? `(${test.unit})` : ''}</label>
+                    <input type="number" step="0.1" id="value-${test.id}" placeholder="أدخل قيمة ${test.name}">
+                `;
+                
+                dynamicInputs.appendChild(inputGroup);
+            });
+        }
+        
+        // تحليل النتائج
+        function analyzeResults() {
+            const gender = document.getElementById('gender').value;
+            const age = document.getElementById('age').value;
+            const fasting = document.querySelector('input[name="fasting"]:checked');
+            const resultsContainer = document.getElementById('results-container');
+            
+            // التحقق من إدخال البيانات الأساسية
+            if (!gender || !age) {
+                alert('الرجاء إدخال الجنس والعمر أولاً');
+                return;
+            }
+            
+            if (!fasting) {
+                alert('الرجاء تحديد حالة الصيام');
+                return;
+            }
+            
+            const selectedTests = document.querySelectorAll('.test-checkbox input:checked');
+            
+            if (selectedTests.length === 0) {
+                alert('الرجاء اختيار تحليل واحد على الأقل');
+                return;
+            }
+            
+            // مسح النتائج السابقة
+            resultsContainer.innerHTML = '';
+            
+            let hasResults = false;
+            
+            // تحليل كل اختبار مختار
+            selectedTests.forEach(checkbox => {
+                const testId = checkbox.value;
+                const valueInput = document.getElementById(`value-${testId}`);
+                
+                if (!valueInput || !valueInput.value) {
+                    return; // تخطي التحاليل التي لم يتم إدخال قيمها
+                }
+                
+                hasResults = true;
+                const userValue = parseFloat(valueInput.value);
+                
+                // البحث عن الاختبار في جميع الفئات
+                let test = null;
+                for (const categoryKey in availableTests) {
+                    const foundTest = availableTests[categoryKey].find(t => t.id === testId);
+                    if (foundTest) {
+                        test = foundTest;
+                        break;
+                    }
+                }
+                
+                if (!test) return;
+                
+                // تحديد القيم الطبيعية بناءً على الجنس وحالة الصيام
+                let minNormal = test.minNormal;
+                let maxNormal = test.maxNormal;
+                
+                // تحديد القيم بناءً على الجنس إذا كان الاختبار حساساً للجنس
+                if (test.genderSpecific) {
+                    if (gender === 'male') {
+                        minNormal = test.maleMin || test.minNormal;
+                        maxNormal = test.maleMax || test.maxNormal;
+                    } else {
+                        minNormal = test.femaleMin || test.minNormal;
+                        maxNormal = test.femaleMax || test.maxNormal;
+                    }
+                }
+                
+                // تحديد القيم بناءً على حالة الصيام
+                const isFasting = fasting.value === 'yes';
+                if (isFasting && test.fastingMin !== undefined) {
+                    minNormal = test.fastingMin;
+                    maxNormal = test.fastingMax;
+                } else if (!isFasting && test.nonFastingMin !== undefined) {
+                    minNormal = test.nonFastingMin;
+                    maxNormal = test.nonFastingMax;
+                }
+                
+                // تحديد الحالة
+                let isNormal = userValue >= minNormal && userValue <= maxNormal;
+                let status = 'طبيعي';
+                let statusClass = 'normal';
+                
+                // التحقق من القيم المثلى (مثل LDL)
+                if (test.optimalMax && userValue > test.optimalMax) {
+                    status = 'غير طبيعي (مرتفع)';
+                    statusClass = 'abnormal';
+                    isNormal = false;
+                } else if (!isNormal) {
+                    status = userValue < minNormal ? 'منخفض' : 'مرتفع';
+                    statusClass = 'abnormal';
+                }
+                
+                // حساب موقع المؤشر على الرسم البياني
+                const range = maxNormal - minNormal;
+                const extendedRange = range * 1.5;
+                const minDisplay = Math.max(0, minNormal - range * 0.25);
+                const maxDisplay = maxNormal + range * 0.25;
+                
+                const userPosition = ((userValue - minDisplay) / (maxDisplay - minDisplay)) * 100;
+                const normalStart = ((minNormal - minDisplay) / (maxDisplay - minDisplay)) * 100;
+                const normalWidth = ((maxNormal - minNormal) / (maxDisplay - minDisplay)) * 100;
+                
+                // إنشاء عنصر النتيجة
+                const resultElement = document.createElement('div');
+                resultElement.className = 'result-box';
+                resultElement.setAttribute('data-test-id', test.id);
+                
+                let fastingInfo = '';
+                if (test.fastingMin !== undefined) {
+                    fastingInfo = `<div class="fasting-info"><i class="fas fa-info-circle"></i> القيم الطبيعية تعتمد على حالة الصيام</div>`;
+                }
+                
+                resultElement.innerHTML = `
+                    <div class="result-title">
+                        <div class="result-name">${test.name}</div>
+                        <div class="result-status ${statusClass}">${status}</div>
+                    </div>
+                    <div class="result-value">${userValue} ${test.unit}</div>
+                    <div class="result-range">المعدل الطبيعي: ${minNormal} - ${maxNormal} ${test.unit}</div>
+                    ${fastingInfo}
+                    
+                    <div class="graph-container">
+                        <div class="graph">
+                            <div class="normal-range" style="left: ${normalStart}%; width: ${normalWidth}%"></div>
+                            <div class="user-value" style="left: ${userPosition}%"></div>
+                        </div>
+                        <div class="graph-labels">
+                            <span>${minDisplay.toFixed(1)}</span>
+                            <span>${minNormal.toFixed(1)}</span>
+                            <span>${maxNormal.toFixed(1)}</span>
+                            <span>${maxDisplay.toFixed(1)}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="advice-box">
+                        <div class="advice-title">
+                            <i class="fas fa-stethoscope"></i>
+                            <span>نصيحة طبية</span>
+                        </div>
+                        <p>${userValue < minNormal ? test.adviceLow : test.adviceHigh}</p>
+                    </div>
+                `;
+                
+                resultsContainer.appendChild(resultElement);
+            });
+            
+            // إذا لم تكن هناك نتائج
+            if (!hasResults) {
+                resultsContainer.innerHTML = `
+                    <div class="empty-results">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <h3>لم يتم إدخال قيم للتحاليل</h3>
+                        <p>الرجاء إدخال قيم للتحاليل المختارة</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // إعادة تعيين النموذج
+        function resetForm() {
+            document.getElementById('gender').value = '';
+            document.getElementById('age').value = '';
+            
+            // إلغاء تحديد حالة الصيام
+            document.querySelectorAll('input[name="fasting"]').forEach(radio => {
+                radio.checked = false;
+            });
+            
+            // إلغاء تحديد جميع التحاليل
+            document.querySelectorAll('.test-checkbox input').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            
+            // مسح حقول الإدخال الديناميكية
+            document.getElementById('dynamic-inputs').innerHTML = '';
+            
+            // مسح النتائج
+            document.getElementById('results-container').innerHTML = `
+                <div class="empty-results">
+                    <i class="fas fa-clipboard-list"></i>
+                    <h3>لا توجد نتائج لعرضها</h3>
+                    <p>أدخل بياناتك ونتائج تحاليلك ثم اضغط على "تحليل النتائج"</p>
+                </div>
+            `;
+        }
+        
+        // توليد تقرير PDF
+        function generatePDF() {
+            const resultsContainer = document.getElementById('results-container');
+            const gender = document.getElementById('gender').value;
+            const age = document.getElementById('age').value;
+            const fasting = document.querySelector('input[name="fasting"]:checked');
+            
+            if (!gender || !age || !fasting) {
+                alert('الرجاء إدخال بيانات المريض أولاً');
+                return;
+            }
+            
+            const resultBoxes = document.querySelectorAll('.result-box');
+            if (resultBoxes.length === 0) {
+                alert('لا توجد نتائج لتحميلها. يرجى تحليل النتائج أولاً.');
+                return;
+            }
+            
+            // إنشاء PDF
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('p', 'mm', 'a4');
+            
+            // إضافة عنوان التقرير
+            doc.setFontSize(20);
+            doc.setTextColor(46, 125, 50); // اللون الأخضر
+            doc.text('تقرير تحاليل طبية - YOUR BIO', 105, 20, null, null, 'center');
+            
+            // معلومات المريض
+            doc.setFontSize(12);
+            doc.setTextColor(0, 0, 0);
+            doc.text(`تاريخ التقرير: ${new Date().toLocaleDateString('ar-SA')}`, 15, 35);
+            doc.text(`الجنس: ${gender === 'male' ? 'ذكر' : 'أنثى'}`, 15, 45);
+            doc.text(`العمر: ${age} سنة`, 15, 55);
+            doc.text(`حالة الصيام: ${fasting.value === 'yes' ? 'صائم' : 'غير صائم'}`, 15, 65);
+            
+            // إضافة معلومات الموقع
+            doc.setFontSize(10);
+            doc.setTextColor(100, 100, 100);
+            doc.text('تم إنشاء هذا التقرير بواسطة موقع YOUR BIO', 105, 75, null, null, 'center');
+            doc.text('مطور الموقع: HOCINE MHAMED YACINE - طالب في المدرسة العليا للعلوم البيولوجية - وهران', 105, 80, null, null, 'center');
+            doc.text('2026 © جميع الحقوق محفوظة', 105, 85, null, null, 'center');
+            
+            let yPosition = 95;
+            
+            // إضافة كل نتيجة
+            resultBoxes.forEach((box, index) => {
+                if (yPosition > 250) {
+                    doc.addPage();
+                    yPosition = 20;
+                }
+                
+                const testName = box.querySelector('.result-name').textContent;
+                const testValue = box.querySelector('.result-value').textContent;
+                const testStatus = box.querySelector('.result-status').textContent;
+                const testRange = box.querySelector('.result-range').textContent;
+                const testAdvice = box.querySelector('.advice-box p').textContent;
+                
+                // اسم الاختبار
+                doc.setFontSize(14);
+                doc.setTextColor(46, 125, 50);
+                doc.text(testName, 15, yPosition);
+                
+                // قيمة الاختبار والحالة
+                doc.setFontSize(12);
+                doc.setTextColor(0, 0, 0);
+                doc.text(`النتيجة: ${testValue}`, 15, yPosition + 10);
+                doc.text(`الحالة: ${testStatus}`, 100, yPosition + 10);
+                
+                // المدى الطبيعي
+                doc.setFontSize(10);
+                doc.text(testRange, 15, yPosition + 18);
+                
+                // النصيحة
+                doc.setFontSize(11);
+                doc.setTextColor(230, 81, 0);
+                doc.text('النصيحة الطبية:', 15, yPosition + 28);
+                
+                doc.setFontSize(10);
+                doc.setTextColor(0, 0, 0);
+                const splitAdvice = doc.splitTextToSize(testAdvice, 180);
+                doc.text(splitAdvice, 15, yPosition + 35);
+                
+                yPosition += 35 + (splitAdvice.length * 5) + 10;
+                
+                // خط فاصل بين الاختبارات
+                if (index < resultBoxes.length - 1) {
+                    doc.setDrawColor(200, 200, 200);
+                    doc.line(15, yPosition - 5, 195, yPosition - 5);
+                    yPosition += 5;
+                }
+            });
+            
+            // حفظ الملف
+            const genderText = gender === 'male' ? 'ذكر' : 'أنثى';
+            const fileName = `تقرير_تحاليل_${genderText}_${age}سنة_${new Date().toISOString().slice(0,10)}.pdf`;
+            doc.save(fileName);
+        }
+    </script>
+</body>
+</html>
